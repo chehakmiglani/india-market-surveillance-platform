@@ -12,3 +12,8 @@ logs/
 # private portfolio exports
 private/
 *.pbix.bak
+
+# Power BI local cache and per-user settings
+**/.pbi/
+# report with real NSE data inside: keep local (NSE restricts redistribution)
+powerbi/*-Real.pbix

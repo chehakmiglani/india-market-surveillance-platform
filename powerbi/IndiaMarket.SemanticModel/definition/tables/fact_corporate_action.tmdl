@@ -1,0 +1,53 @@
+table fact_corporate_action
+	lineageTag: 855c7d27-a39d-5888-b337-5f1e750cb06a
+
+	column date_key
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: 74b588ab-a4f9-5851-beb0-bfa6feb62873
+		summarizeBy: none
+		sourceColumn: date_key
+
+	column ex_date
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		lineageTag: 1690d389-617c-57e0-82b0-baeb92201daf
+		summarizeBy: none
+		sourceColumn: ex_date
+
+	column symbol
+		dataType: string
+		lineageTag: 54499822-2f87-56bd-9b64-44a233323ae1
+		summarizeBy: none
+		sourceColumn: symbol
+
+	column action_type
+		dataType: string
+		lineageTag: e2858dea-db61-5a1a-b6d2-d61e2ac8ad2b
+		summarizeBy: none
+		sourceColumn: action_type
+
+	column adj_factor
+		dataType: double
+		formatString: #,##0.00
+		lineageTag: f02ca7e1-a7f5-52f7-a23f-2e768eb620e7
+		summarizeBy: none
+		sourceColumn: adj_factor
+
+	column subject
+		dataType: string
+		lineageTag: 442bd1d8-1c02-5620-b1eb-08e94a45b6ce
+		summarizeBy: none
+		sourceColumn: subject
+
+	partition fact_corporate_action = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost:5432", "market"),
+				    Data = Source{[Schema="marts", Item="fact_corporate_action"]}[Data],
+				    Selected = Table.SelectColumns(Data, {"date_key", "ex_date", "symbol", "action_type", "adj_factor", "subject"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"date_key", Int64.Type}, {"ex_date", type date}, {"symbol", type text}, {"action_type", type text}, {"adj_factor", type number}, {"subject", type text}})
+				in
+				    Typed

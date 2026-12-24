@@ -1,0 +1,164 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.1.0/schema.json",
+  "name": "cbb422d1f5da510396d0",
+  "position": {
+    "x": 20,
+    "y": 160,
+    "z": 4000,
+    "width": 1240,
+    "height": 540,
+    "tabOrder": 4000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "drillFilterOtherVisuals": true,
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "mart_pipeline_health"
+                    }
+                  },
+                  "Property": "step"
+                }
+              },
+              "queryRef": "mart_pipeline_health.step",
+              "nativeQueryRef": "Step",
+              "displayName": "Step",
+              "active": true
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "mart_pipeline_health"
+                    }
+                  },
+                  "Property": "status"
+                }
+              },
+              "queryRef": "mart_pipeline_health.status",
+              "nativeQueryRef": "Status",
+              "displayName": "Status",
+              "active": true
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "mart_pipeline_health"
+                    }
+                  },
+                  "Property": "business_date"
+                }
+              },
+              "queryRef": "mart_pipeline_health.business_date",
+              "nativeQueryRef": "Business date",
+              "displayName": "Business date",
+              "active": true
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "mart_pipeline_health"
+                    }
+                  },
+                  "Property": "rows"
+                }
+              },
+              "queryRef": "mart_pipeline_health.rows",
+              "nativeQueryRef": "Rows",
+              "displayName": "Rows",
+              "active": true
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "mart_pipeline_health"
+                    }
+                  },
+                  "Property": "started_at"
+                }
+              },
+              "queryRef": "mart_pipeline_health.started_at",
+              "nativeQueryRef": "Started at",
+              "displayName": "Started at",
+              "active": true
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "mart_pipeline_health"
+                  }
+                },
+                "Property": "started_at"
+              }
+            },
+            "direction": "Descending"
+          }
+        ],
+        "isDefaultSort": false
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Pipeline runs'"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "12D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "subTitle": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

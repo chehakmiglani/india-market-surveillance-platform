@@ -1,0 +1,237 @@
+table _Measures
+	lineageTag: 47b2fbd0-9272-579e-b3dc-ea929969709d
+	measure 'Total Turnover' = SUM ( fact_stock_daily[turnover] )
+		formatString: \₹#,##0
+		displayFolder: Market
+		lineageTag: cb478b3f-5241-5f58-b2a2-efefa201f21e
+
+	measure 'Turnover (Cr)' = DIVIDE ( [Total Turnover], 1e7 )
+		formatString: #,##0.00" Cr"
+		displayFolder: Market
+		lineageTag: cee2dba1-ff32-5930-8bb7-24941be51189
+
+	measure 'Avg Daily Return' = AVERAGE ( fact_stock_daily[adj_return] )
+		formatString: 0.00%
+		displayFolder: Market
+		lineageTag: a92a3bc8-2bac-509b-b519-0a092edc6f5f
+
+	measure 'Advances' = CALCULATE ( COUNTROWS ( fact_stock_daily ), fact_stock_daily[direction] = 1 )
+		formatString: #,##0
+		displayFolder: Market
+		lineageTag: d3adc45f-e3a3-5563-82f7-8b918c58156d
+
+	measure 'Declines' = CALCULATE ( COUNTROWS ( fact_stock_daily ), fact_stock_daily[direction] = -1 )
+		formatString: #,##0
+		displayFolder: Market
+		lineageTag: 06c7ffa4-933b-5e09-abd1-6e5bd1b5794c
+
+	measure 'Advance Decline Ratio' = DIVIDE ( [Advances], [Declines] )
+		formatString: 0.00
+		displayFolder: Market
+		lineageTag: 713bf554-f096-5599-9bc7-95bcb8cf765b
+
+	measure 'Latest Trade Date' = CALCULATE ( MAX ( fact_stock_daily[trade_date] ), ALL ( fact_stock_daily ) )
+		formatString: dd mmm yyyy
+		displayFolder: Market
+		lineageTag: 38ecd109-3f63-5a35-b962-3b9e93bd530c
+
+	measure 'Last Close' =
+				VAR d = MAX ( fact_stock_daily[trade_date] )
+				RETURN IF ( HASONEVALUE ( fact_stock_daily[symbol] ), CALCULATE ( SUM ( fact_stock_daily[close] ), fact_stock_daily[trade_date] = d ) )
+		formatString: #,##0.00
+		displayFolder: Market
+		lineageTag: 59ad75b7-eb2b-5197-b88a-5e3d1c3d8e44
+
+	measure 'Period Return %' =
+				VAR firstDay = MIN ( fact_stock_daily[trade_date] )
+				VAR lastDay = MAX ( fact_stock_daily[trade_date] )
+				RETURN
+				    AVERAGEX (
+				        VALUES ( fact_stock_daily[symbol] ),
+				        VAR p0 = CALCULATE ( AVERAGE ( fact_stock_daily[adj_close] ), fact_stock_daily[trade_date] = firstDay )
+				        VAR p1 = CALCULATE ( AVERAGE ( fact_stock_daily[adj_close] ), fact_stock_daily[trade_date] = lastDay )
+				        RETURN IF ( p0 <> 0 && p1 <> 0, DIVIDE ( p1, p0 ) - 1 )
+				    )
+		formatString: 0.00%
+		displayFolder: Market
+		lineageTag: 05c4d811-9ccb-5e47-ab81-2507048169da
+
+	measure 'FYTD Return %' =
+				VAR d = MAX ( fact_stock_daily[trade_date] )
+				VAR s = DATE ( IF ( MONTH ( d ) >= 4, YEAR ( d ), YEAR ( d ) - 1 ), 4, 1 )
+				RETURN CALCULATE ( [Period Return %], DATESBETWEEN ( dim_date[date_day], s, d ) )
+		formatString: 0.00%
+		displayFolder: Market
+		lineageTag: da93d32f-97db-56e4-b7dd-259e25b598b5
+
+	measure 'MTD Return %' =
+				VAR d = MAX ( fact_stock_daily[trade_date] )
+				RETURN CALCULATE ( [Period Return %], DATESBETWEEN ( dim_date[date_day], DATE ( YEAR ( d ), MONTH ( d ), 1 ), d ) )
+		formatString: 0.00%
+		displayFolder: Market
+		lineageTag: 4289db0e-8c73-51e2-aecb-b5a63134339c
+
+	measure 'Volatility 20D (ann.)' =
+				VAR lastDay = MAX ( fact_stock_daily[trade_date] )
+				VAR last20 =
+				    TOPN (
+				        20,
+				        FILTER ( ALL ( dim_date[date_day], dim_date[is_trading_day] ), dim_date[date_day] <= lastDay && dim_date[is_trading_day] ),
+				        dim_date[date_day], DESC
+				    )
+				RETURN CALCULATE ( STDEV.S ( fact_stock_daily[adj_return] ), last20 ) * SQRT ( 252 )
+		formatString: 0.0%
+		displayFolder: Market
+		lineageTag: e6bd1213-a8db-5294-ae23-7e0dd49ef173
+
+	measure 'Avg Delivery %' = AVERAGE ( fact_stock_daily[deliv_per] )
+		formatString: 0.0
+		displayFolder: Market
+		lineageTag: 2ebe9d33-7bd5-5ceb-a3c2-80fb28e5bfd7
+
+	measure 'Adj Close' = AVERAGE ( fact_stock_daily[adj_close] )
+		formatString: #,##0.00
+		displayFolder: Market
+		lineageTag: 1e5d7167-fc0f-5922-9467-c23db35f89e1
+
+	measure 'Raw Close' = AVERAGE ( fact_stock_daily[close] )
+		formatString: #,##0.00
+		displayFolder: Market
+		lineageTag: 69685040-9906-5331-a1d6-3cd557d62c3c
+
+	measure 'Adj Volume' = SUM ( fact_stock_daily[adj_volume] )
+		formatString: #,##0
+		displayFolder: Market
+		lineageTag: 357ac77c-428c-53e9-a677-0585251f28d0
+
+	measure 'Sector Avg Return' = AVERAGE ( mart_market_daily[avg_return] )
+		formatString: 0.00%
+		displayFolder: Market
+		lineageTag: b2d4a5cc-e2ce-54e8-acd6-c50eb2b7c114
+
+	measure 'Invested' = SUM ( mart_portfolio_holdings[invested] )
+		formatString: \₹#,##0
+		displayFolder: Portfolio
+		lineageTag: 49aedf3b-4c3f-59fe-9d2d-c2d6a14865de
+
+	measure 'Market Value' = SUM ( mart_portfolio_holdings[market_value] )
+		formatString: \₹#,##0
+		displayFolder: Portfolio
+		lineageTag: fae6aebe-972e-52b7-821f-728acc3ebf80
+
+	measure 'Unrealised P&L' = [Market Value] - [Invested]
+		formatString: \₹#,##0
+		displayFolder: Portfolio
+		lineageTag: a1245d60-b6bf-54c3-94ba-75f425fff0b5
+
+	measure 'Unrealised P&L %' = DIVIDE ( [Unrealised P&L], [Invested] )
+		formatString: 0.00%
+		displayFolder: Portfolio
+		lineageTag: 57a96cc7-e482-5dd5-ae7e-68b3fb8faf71
+
+	measure 'Portfolio XIRR' =
+				VAR txns =
+				    SELECTCOLUMNS ( fact_portfolio_txn, "d", fact_portfolio_txn[txn_date], "v", fact_portfolio_txn[cash_flow] )
+				VAR valueToday =
+				    ROW ( "d", MAX ( mart_portfolio_holdings[price_date] ), "v", [Market Value] )
+				RETURN XIRR ( UNION ( txns, valueToday ), [v], [d] )
+		formatString: 0.00%
+		displayFolder: Portfolio
+		lineageTag: 1e260092-379d-5941-aec2-0214d4eed2b8
+
+	measure 'SIP Count' = CALCULATE ( COUNTROWS ( fact_portfolio_txn ), fact_portfolio_txn[txn_type] = "sip" )
+		formatString: #,##0
+		displayFolder: Portfolio
+		lineageTag: 37e26efc-8904-52be-a196-fcc3407f76b7
+
+	measure 'Cumulative Invested' =
+				VAR d = MAX ( dim_date[date_day] )
+				RETURN IF ( MIN ( dim_date[date_day] ) <= [Latest Trade Date],
+				    - CALCULATE ( SUM ( fact_portfolio_txn[cash_flow] ), FILTER ( ALL ( dim_date ), dim_date[date_day] <= d ) ) )
+		formatString: \₹#,##0
+		displayFolder: Portfolio
+		lineageTag: dbf89040-17bf-5207-bf8e-35bb7ce4c1a2
+
+	measure 'Fund Return 1Y' = AVERAGE ( mart_fund_performance[return_1y] )
+		formatString: 0.00%
+		displayFolder: Mutual funds
+		lineageTag: b0898d0f-082a-5d84-b68f-10a766f7bd9c
+
+	measure 'Fund Volatility' = AVERAGE ( mart_fund_performance[ann_volatility] )
+		formatString: 0.00%
+		displayFolder: Mutual funds
+		lineageTag: 1dd82836-290d-59b5-8bc3-d53a08c5afca
+
+	measure 'Fund Max Drawdown' = MIN ( mart_fund_performance[max_drawdown] )
+		formatString: 0.00%
+		displayFolder: Mutual funds
+		lineageTag: 8fed3762-1808-5eb0-9048-2ea517490af6
+
+	measure 'Fund Sharpe 1Y' = AVERAGE ( mart_fund_performance[sharpe_1y] )
+		formatString: 0.00
+		displayFolder: Mutual funds
+		lineageTag: d3f673a4-c955-5f66-a1f3-e1647b5104a2
+
+	measure 'Latest NAV' =
+				VAR d = MAX ( fact_fund_nav[nav_date] )
+				RETURN CALCULATE ( SUM ( fact_fund_nav[nav] ), fact_fund_nav[nav_date] = d )
+		formatString: #,##0.00
+		displayFolder: Mutual funds
+		lineageTag: 670255b2-1bf2-5f87-ad1d-3e992821f5ad
+
+	measure 'NAV' = AVERAGE ( fact_fund_nav[nav] )
+		formatString: #,##0.00
+		displayFolder: Mutual funds
+		lineageTag: 018ba753-59d5-5379-b526-235aea04fe43
+
+	measure 'Alerts' = COUNTROWS ( fact_surveillance_alert )
+		formatString: #,##0
+		displayFolder: Surveillance
+		lineageTag: 6cef8556-b98f-59c2-aa69-1e526021cdf7
+
+	measure 'Flagged Stocks' = DISTINCTCOUNT ( fact_surveillance_alert[symbol] )
+		formatString: #,##0
+		displayFolder: Surveillance
+		lineageTag: 7869a241-f5e3-5d03-8820-6013119d9160
+
+	measure 'High-Risk Alerts' = CALCULATE ( [Alerts], fact_surveillance_alert[score] >= 80 )
+		formatString: #,##0
+		displayFolder: Surveillance
+		lineageTag: aef09337-3fce-5200-8cbc-044d43095bfe
+
+	measure 'Max Risk Score' = MAX ( fact_surveillance_alert[symbol_day_max_score] )
+		formatString: #,##0
+		displayFolder: Surveillance
+		lineageTag: c88e8f2c-2b2b-5115-b1dd-32c83c242e08
+
+	measure 'Alerts (Latest Day)' =
+				VAR d = [Latest Trade Date]
+				RETURN CALCULATE ( [Alerts], fact_surveillance_alert[trade_date] = d ) + 0
+		formatString: #,##0
+		displayFolder: Surveillance
+		lineageTag: 7b5d1525-6ad1-501f-a4e6-9d9444cb316b
+
+	measure 'Data Age (days)' = DATEDIFF ( [Latest Trade Date], TODAY (), DAY )
+		formatString: #,##0
+		displayFolder: Data health
+		lineageTag: 5271ead1-98eb-5676-bef5-114150a0afef
+
+	measure 'Failed Steps' = CALCULATE ( COUNTROWS ( mart_pipeline_health ), mart_pipeline_health[status] <> "ok" ) + 0
+		formatString: #,##0
+		displayFolder: Data health
+		lineageTag: bf905d9d-7d3d-5d47-aff7-bd12034ca339
+
+	measure 'Data Age Colour' = IF ( [Data Age (days)] > 3, "#e34948", "#0b0b0b" )
+		displayFolder: Data health
+		lineageTag: b2516434-ddd2-5e9e-ad37-eceee0bc0ce3
+
+	column Placeholder
+		dataType: string
+		isHidden
+		lineageTag: 5901d5f3-9c32-5d86-aacc-257e3bf81343
+		summarizeBy: none
+		sourceColumn: Placeholder
+
+	partition _Measures = m
+		mode: import
+		source = #table(type table [Placeholder = text], {})

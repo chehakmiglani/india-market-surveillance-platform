@@ -42,6 +42,9 @@ def step_extract(start: date, end: date, sources: list[str]) -> list[dict]:
             out.append(extract_delivery(d, s.bronze, client))
     if "nav" in sources:
         out.append(extract_navall(end, s.bronze, client))
+    if "nav_history" in sources:
+        from .extract.mfapi import extract_nav_history
+        out += extract_nav_history(s.mf_schemes, end, s.bronze, client)
     if "corp" in sources:
         out.append(extract_corp_actions(start, end, s.bronze, client))
     return out

@@ -1,0 +1,49 @@
+relationship cebd6b21-fb88-5273-ac48-a4b6c51ce1c8
+	fromColumn: fact_stock_daily.date_key
+	toColumn: dim_date.date_key
+
+relationship 2c6aa4f5-c298-5130-8ad9-c3303190bbe7
+	fromColumn: fact_stock_daily.stock_sk
+	toColumn: dim_stock.stock_sk
+
+relationship dabdcf47-dd62-59c3-bb72-b692718d35bb
+	fromColumn: fact_fund_nav.date_key
+	toColumn: dim_date.date_key
+
+relationship 70f08803-d53f-5e1d-99ab-bf27e2ae7928
+	fromColumn: fact_fund_nav.scheme_code
+	toColumn: dim_fund.scheme_code
+
+relationship e9b833c5-e016-5507-a8ab-8fd898f9338b
+	fromColumn: mart_fund_performance.scheme_code
+	toColumn: dim_fund.scheme_code
+
+relationship 18ffbcfe-46ea-5627-8ca5-26dffcf52390
+	fromColumn: fact_surveillance_alert.stock_sk
+	toColumn: dim_stock.stock_sk
+
+relationship 9eb8dffd-b8f5-5870-87f7-b4dda8d020a0
+	fromColumn: fact_surveillance_alert.date_key
+	toColumn: dim_date.date_key
+
+relationship 60d29169-415d-5aec-85c7-1983e9b1df24
+	fromColumn: mart_market_daily.date_key
+	toColumn: dim_date.date_key
+
+relationship 3a795fb7-558c-538f-a0d9-289037212e78
+	fromColumn: fact_portfolio_txn.date_key
+	toColumn: dim_date.date_key
+
+relationship fc66bce3-96ec-5fa4-8b39-e2be8f63c146
+	fromColumn: fact_portfolio_txn.owner
+	toColumn: Owners.owner
+
+relationship 2115393b-00cb-5ba4-a6de-9d27a83f0580
+	fromColumn: mart_portfolio_holdings.owner
+	toColumn: Owners.owner
+
+relationship dd845d6d-c9f1-5c1d-a9be-a2011a48ad92
+	toCardinality: many
+	fromColumn: fact_corporate_action.symbol
+	toColumn: dim_stock.symbol
+

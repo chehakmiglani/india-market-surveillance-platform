@@ -1,0 +1,62 @@
+table dim_fund
+	lineageTag: 4e90d7ec-758b-5932-ba04-7985f28a16d2
+
+	column scheme_code
+		dataType: int64
+		formatString: 0
+		lineageTag: 4072cab7-e501-5a8b-aaf9-a9075c3f0a34
+		summarizeBy: none
+		sourceColumn: scheme_code
+
+	column scheme_name
+		dataType: string
+		lineageTag: 3d87d91f-ecb5-53b9-a384-438b1a202feb
+		summarizeBy: none
+		sourceColumn: scheme_name
+
+	column isin_growth
+		dataType: string
+		lineageTag: 8aedf8df-a976-5a8f-a636-2e1aed28552b
+		summarizeBy: none
+		sourceColumn: isin_growth
+
+	column amc
+		dataType: string
+		lineageTag: 7eef0863-d3df-5598-9c34-b6e3268d98cb
+		summarizeBy: none
+		sourceColumn: amc
+
+	column category
+		dataType: string
+		lineageTag: 579a1819-c6ad-56c8-bd1a-c5ce297a739b
+		summarizeBy: none
+		sourceColumn: category
+
+	column asset_class
+		dataType: string
+		lineageTag: fe36a7c2-5f0a-546b-b8ce-73fad6915cf4
+		summarizeBy: none
+		sourceColumn: asset_class
+
+	column plan
+		dataType: string
+		lineageTag: 886c71ff-0d75-50cd-b568-af820d13d95e
+		summarizeBy: none
+		sourceColumn: plan
+
+	column option_type
+		dataType: string
+		lineageTag: 86e74188-2e14-5f35-884c-3301ba96f35e
+		summarizeBy: none
+		sourceColumn: option_type
+
+	partition dim_fund = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost:5432", "market"),
+				    Data = Source{[Schema="marts", Item="dim_fund"]}[Data],
+				    Selected = Table.SelectColumns(Data, {"scheme_code", "scheme_name", "isin_growth", "amc", "category", "asset_class", "plan", "option_type"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"scheme_code", Int64.Type}, {"scheme_name", type text}, {"isin_growth", type text}, {"amc", type text}, {"category", type text}, {"asset_class", type text}, {"plan", type text}, {"option_type", type text}})
+				in
+				    Typed

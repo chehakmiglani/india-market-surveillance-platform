@@ -1,0 +1,26 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-US
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+ref table dim_date
+ref table dim_stock
+ref table dim_fund
+ref table fact_stock_daily
+ref table fact_fund_nav
+ref table fact_portfolio_txn
+ref table fact_corporate_action
+ref table fact_surveillance_alert
+ref table mart_portfolio_holdings
+ref table mart_fund_performance
+ref table mart_market_daily
+ref table mart_pipeline_health
+ref table Owners
+ref table _Measures
+
+ref role 'Sample only'

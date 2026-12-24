@@ -1,10 +1,19 @@
 # Power BI layer
 
-The warehouse is built so the Power BI model is a direct import of the `marts` schema. A
-`.pbix` can't be generated outside Power BI Desktop, so this folder has everything needed to
-build it in about 30–45 minutes: the measures (`measures.dax`), the theme (`theme.json`), and
-the model and page specifications below. Save it as a **PBIP project** (*File → Save as →
-Power BI project*) so the model is stored as text and can be committed to git.
+The Power BI model is a direct import of the `marts` schema. `build_report.py` generates the whole
+report as a Power BI project (model, relationships, measures, RLS role, theme and all six pages) from
+`measures.dax`, `theme.json` and the specification below:
+
+```bash
+python powerbi/build_report.py     # writes powerbi/IndiaMarket.pbip
+```
+
+Open `IndiaMarket.pbip` in Power BI Desktop, click *Refresh*, and sign in on the **Database** tab
+(`PG_USER` / `PG_PASSWORD` from `.env`, not a Microsoft account). To get a single file, use
+*File → Save as → .pbix*. Re-running the script overwrites the generated project, so change the
+script or save edited reports under another name.
+
+The steps below describe the same model for anyone building it by hand.
 
 ## 1. Connect
 
@@ -28,12 +37,14 @@ works without one.
 |---|---|---|
 | fact_stock_daily[date_key] | dim_date[date_key] | |
 | fact_stock_daily[stock_sk] | dim_stock[stock_sk] | SCD2: each fact points at the stock version valid that day |
-| fact_fund_nav[date_key] | dim_date[date_key] | inactive, or use a role-playing copy of dim_date |
+| fact_fund_nav[date_key] | dim_date[date_key] | |
 | fact_fund_nav[scheme_code] | dim_fund[scheme_code] | |
 | mart_fund_performance[scheme_code] | dim_fund[scheme_code] | |
 | fact_surveillance_alert[stock_sk] | dim_stock[stock_sk] | |
-| fact_surveillance_alert[date_key] | dim_date[date_key] | inactive. Activate with USERELATIONSHIP when needed. |
-| mart_market_daily[date_key] | dim_date[date_key] | inactive |
+| fact_surveillance_alert[date_key] | dim_date[date_key] | |
+| mart_market_daily[date_key] | dim_date[date_key] | needed for the sector × month heat-map |
+| fact_portfolio_txn[date_key] | dim_date[date_key] | |
+| fact_corporate_action[symbol] | dim_stock[symbol] | many-to-many (dim_stock is SCD2), single direction |
 | fact_portfolio_txn[owner], mart_portfolio_holdings[owner] | Owners[owner] | calculated table (see end of `measures.dax`) |
 
 - Mark `dim_date` as the date table (*Table tools → Mark as date table → `date_day`*).
@@ -57,7 +68,7 @@ display folders: Market, Portfolio, Mutual funds, Surveillance, Data health.
 | **Stock deep-dive** | Symbol slicer (single select). Line of `adj_close` with `close` as a dashed comparison, to show the split adjustment. Columns: `adj_volume`. Line: Avg Delivery %. Cards: Last Close, Period Return %, FYTD Return %, Volatility 20D. Table of corporate actions. Drill-through target from every other page (keep `symbol`). |
 | **My portfolio** | Owner slicer (RLS-filtered). Cards: Invested, Market Value, Unrealised P&L, P&L %, Portfolio XIRR. Donut: weight by `asset_type`. Bar: P&L by instrument. Table of holdings. Line of cumulative invested amount. |
 | **Mutual fund analyzer** | Scatter: Fund Volatility (x) vs Fund Return 1Y (y), bubble size = Latest NAV, legend = asset_class (3 categories max). Table: 1M/3M/6M/1Y returns, Sharpe, max drawdown. Line: NAV by date for the selected funds. Slicers: AMC, plan, category. |
-| **Surveillance center** | Cards: Alerts (Latest Day), Flagged Stocks, High-Risk Alerts. Table sorted by score: date, symbol, rule, score, reason, with conditional formatting on score. Bar: alerts by rule. Line: alerts per day. Drill-through to Stock deep-dive. Footer text: "Statistical signals, not evidence of wrongdoing." |
+| **Surveillance center** | Cards: Alerts (Latest Day), Flagged Stocks, High-Risk Alerts. Table sorted by score: date, symbol, rule, score, reason, with conditional formatting on score. Bar: alerts by rule. Columns: alerts per day. Drill-through to Stock deep-dive. Footer text: "Statistical signals, not evidence of wrongdoing." |
 | **Data health** | Table: mart_pipeline_health (step, status, rows, started_at). Card: Data Age (days), with red if > 3. Card: Failed Steps. |
 
 **Design rules:**

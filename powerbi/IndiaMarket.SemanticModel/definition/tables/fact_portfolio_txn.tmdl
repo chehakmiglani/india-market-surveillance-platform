@@ -1,0 +1,86 @@
+table fact_portfolio_txn
+	lineageTag: acc333d7-30a6-5d2f-8df3-aa569a9e3fdd
+
+	column txn_id
+		dataType: string
+		lineageTag: 02aa73b6-9e6b-5c6c-b2bd-4ed290674458
+		summarizeBy: none
+		sourceColumn: txn_id
+
+	column date_key
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: 694d02d0-2369-5d13-8a25-a16a5cb0b218
+		summarizeBy: none
+		sourceColumn: date_key
+
+	column owner
+		dataType: string
+		lineageTag: fc6cf06a-f895-54d9-aafa-6bb3246d26e2
+		summarizeBy: none
+		sourceColumn: owner
+
+	column txn_date
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		lineageTag: eddb81d9-2706-5b8d-83d3-e41dae164469
+		summarizeBy: none
+		sourceColumn: txn_date
+
+	column instrument
+		dataType: string
+		lineageTag: 3276a9f0-0eb7-593a-b0df-5b9218f373cb
+		summarizeBy: none
+		sourceColumn: instrument
+
+	column asset_type
+		dataType: string
+		lineageTag: c26e466a-8006-5de3-af09-79a54d91810f
+		summarizeBy: none
+		sourceColumn: asset_type
+
+	column txn_type
+		dataType: string
+		lineageTag: b66d992e-b631-50cb-bb39-ccff62682c1a
+		summarizeBy: none
+		sourceColumn: txn_type
+
+	column signed_quantity
+		dataType: double
+		formatString: #,##0.00
+		lineageTag: 25a9edd4-9caa-5aa6-b3dd-ce375eed47af
+		summarizeBy: none
+		sourceColumn: signed_quantity
+
+	column adj_price
+		dataType: double
+		formatString: #,##0.00
+		lineageTag: 30194543-e07d-5e42-b54c-1c63eab8b152
+		summarizeBy: none
+		sourceColumn: adj_price
+
+	column signed_amount
+		dataType: double
+		formatString: \₹#,##0
+		lineageTag: 13c0978a-c30b-56f0-8207-b62223a15e2d
+		summarizeBy: none
+		sourceColumn: signed_amount
+
+	column cash_flow
+		dataType: double
+		formatString: \₹#,##0
+		lineageTag: 7810224e-b8d0-5129-9506-ae74ac0e3eef
+		summarizeBy: none
+		sourceColumn: cash_flow
+
+	partition fact_portfolio_txn = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost:5432", "market"),
+				    Data = Source{[Schema="marts", Item="fact_portfolio_txn"]}[Data],
+				    Selected = Table.SelectColumns(Data, {"txn_id", "date_key", "owner", "txn_date", "instrument", "asset_type", "txn_type", "signed_quantity", "adj_price", "signed_amount", "cash_flow"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"txn_id", type text}, {"date_key", Int64.Type}, {"owner", type text}, {"txn_date", type date}, {"instrument", type text}, {"asset_type", type text}, {"txn_type", type text}, {"signed_quantity", type number}, {"adj_price", type number}, {"signed_amount", type number}, {"cash_flow", type number}})
+				in
+				    Typed

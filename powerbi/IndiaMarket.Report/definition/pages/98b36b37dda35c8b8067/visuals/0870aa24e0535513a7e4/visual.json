@@ -1,0 +1,244 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.1.0/schema.json",
+  "name": "0870aa24e0535513a7e4",
+  "position": {
+    "x": 20,
+    "y": 460,
+    "z": 11000,
+    "width": 1240,
+    "height": 240,
+    "tabOrder": 11000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "drillFilterOtherVisuals": true,
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "mart_portfolio_holdings"
+                    }
+                  },
+                  "Property": "owner"
+                }
+              },
+              "queryRef": "mart_portfolio_holdings.owner",
+              "nativeQueryRef": "Owner",
+              "displayName": "Owner",
+              "active": true
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "mart_portfolio_holdings"
+                    }
+                  },
+                  "Property": "instrument"
+                }
+              },
+              "queryRef": "mart_portfolio_holdings.instrument",
+              "nativeQueryRef": "Instrument",
+              "displayName": "Instrument",
+              "active": true
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "mart_portfolio_holdings"
+                    }
+                  },
+                  "Property": "asset_type"
+                }
+              },
+              "queryRef": "mart_portfolio_holdings.asset_type",
+              "nativeQueryRef": "Type",
+              "displayName": "Type",
+              "active": true
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "mart_portfolio_holdings"
+                    }
+                  },
+                  "Property": "quantity"
+                }
+              },
+              "queryRef": "mart_portfolio_holdings.quantity",
+              "nativeQueryRef": "Quantity",
+              "displayName": "Quantity",
+              "active": true
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "mart_portfolio_holdings"
+                    }
+                  },
+                  "Property": "avg_cost"
+                }
+              },
+              "queryRef": "mart_portfolio_holdings.avg_cost",
+              "nativeQueryRef": "Avg cost",
+              "displayName": "Avg cost",
+              "active": true
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "mart_portfolio_holdings"
+                    }
+                  },
+                  "Property": "last_price"
+                }
+              },
+              "queryRef": "mart_portfolio_holdings.last_price",
+              "nativeQueryRef": "Last price",
+              "displayName": "Last price",
+              "active": true
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "mart_portfolio_holdings"
+                    }
+                  },
+                  "Property": "invested"
+                }
+              },
+              "queryRef": "mart_portfolio_holdings.invested",
+              "nativeQueryRef": "Invested amount",
+              "displayName": "Invested amount",
+              "active": true
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "mart_portfolio_holdings"
+                    }
+                  },
+                  "Property": "market_value"
+                }
+              },
+              "queryRef": "mart_portfolio_holdings.market_value",
+              "nativeQueryRef": "Current value",
+              "displayName": "Current value",
+              "active": true
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "mart_portfolio_holdings"
+                    }
+                  },
+                  "Property": "unrealised_pnl"
+                }
+              },
+              "queryRef": "mart_portfolio_holdings.unrealised_pnl",
+              "nativeQueryRef": "P&L",
+              "displayName": "P&L",
+              "active": true
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "mart_portfolio_holdings"
+                    }
+                  },
+                  "Property": "unrealised_pnl_pct"
+                }
+              },
+              "queryRef": "mart_portfolio_holdings.unrealised_pnl_pct",
+              "nativeQueryRef": "P&L %",
+              "displayName": "P&L %",
+              "active": true
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "mart_portfolio_holdings"
+                  }
+                },
+                "Property": "market_value"
+              }
+            },
+            "direction": "Descending"
+          }
+        ],
+        "isDefaultSort": false
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Holdings'"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "12D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "subTitle": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

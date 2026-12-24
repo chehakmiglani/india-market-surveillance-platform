@@ -15,7 +15,7 @@ from pyspark.sql import DataFrame, SparkSession
 from pyspark.sql import functions as F
 from pyspark.sql.window import Window
 
-from .silver_schema import COLUMNS, LEGACY, UDIFF  # noqa: F401  (shared with the pandas engine)
+from .silver_schema import COLUMNS, LEGACY, SYMBOL_RENAMES, UDIFF  # noqa: F401  (shared with the pandas engine)
 
 
 def spark_session(app: str = "imp-silver", master: str = "local[*]") -> SparkSession:
@@ -54,6 +54,7 @@ def _mmm_date(col, fmt: str):
     return F.to_date(fixed, fmt)
 
 
+# try_cast, not cast: real NSE files hold "-" where a value does not apply; it must become NULL, not fail the job
 def _normalise(df: DataFrame, mapping: dict[str, str], date_fmt: str) -> DataFrame:
     sel = [F.col(src).alias(dst) for src, dst in mapping.items()]
     if "company_name" not in mapping.values():
@@ -63,12 +64,13 @@ def _normalise(df: DataFrame, mapping: dict[str, str], date_fmt: str) -> DataFra
             .withColumn("symbol", F.upper(F.trim("symbol"))).withColumn("series", F.upper(F.trim("series")))
             .withColumn("isin", F.trim("isin"))
             .withColumn("company_name", F.trim("company_name"))
-            .withColumn("open", F.col("open").cast("double")).withColumn("high", F.col("high").cast("double"))
-            .withColumn("low", F.col("low").cast("double")).withColumn("close", F.col("close").cast("double"))
-            .withColumn("prev_close", F.col("prev_close").cast("double"))
-            .withColumn("volume", F.col("volume").cast("double").cast("long"))
-            .withColumn("turnover", F.col("turnover").cast("double"))
-            .withColumn("trades", F.col("trades").cast("double").cast("long")))
+            .withColumn("open", F.col("open").try_cast("double")).withColumn("high", F.col("high").try_cast("double"))
+            .withColumn("low", F.col("low").try_cast("double")).withColumn("close", F.col("close").try_cast("double"))
+            .withColumn("prev_close", F.col("prev_close").try_cast("double"))
+            .withColumn("volume", F.col("volume").try_cast("double").cast("long"))
+            .withColumn("turnover", F.col("turnover").try_cast("double"))
+            .withColumn("trades", F.col("trades").try_cast("double").cast("long"))
+            .replace(SYMBOL_RENAMES, subset=["symbol"]))
 
 
 def read_bhavcopies(spark: SparkSession, bronze: Path, start: date, end: date) -> DataFrame | None:
@@ -98,8 +100,9 @@ def read_delivery(spark: SparkSession, bronze: Path, start: date, end: date) -> 
     df = _read_csv(spark, [str(p / "delivery.csv") for p in parts])
     return (df.select(_mmm_date(F.col("DATE1"), "dd-MMM-yyyy").alias("trade_date"),
                       F.upper(F.trim("SYMBOL")).alias("symbol"), F.upper(F.trim("SERIES")).alias("series"),
-                      F.trim("DELIV_QTY").cast("double").cast("long").alias("deliv_qty"),
-                      F.trim("DELIV_PER").cast("double").alias("deliv_per")))
+                      F.trim("DELIV_QTY").try_cast("double").cast("long").alias("deliv_qty"),
+                      F.trim("DELIV_PER").try_cast("double").alias("deliv_per"))
+            .replace(SYMBOL_RENAMES, subset=["symbol"]))
 
 
 def clean(df: DataFrame, series: tuple[str, ...] = ("EQ", "BE"), symbols: list[str] | None = None) -> DataFrame:

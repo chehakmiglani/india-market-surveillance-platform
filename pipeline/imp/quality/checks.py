@@ -26,8 +26,8 @@ def run_checks(dsn: str, d: date) -> dict:
                        f"latest trade_date {latest}, expected {expected}"))
 
         cur.execute("""
-            with daily as (select trade_date, count(*) n from raw.equity_daily
-                           where series = 'EQ' and trade_date <= %s group by trade_date order by trade_date desc limit 21)
+            with daily as (select trade_date, count(distinct symbol) n from raw.equity_daily
+                           where trade_date <= %s group by trade_date order by trade_date desc limit 21)
             select (select n from daily order by trade_date desc limit 1),
                    percentile_cont(0.5) within group (order by n) from (select n from daily offset 1) x""", (d,))
         today_n, median_n = cur.fetchone()
@@ -39,7 +39,7 @@ def run_checks(dsn: str, d: date) -> dict:
         bad = cur.fetchone()[0]
         checks.append(("no_null_or_nonpositive_prices", bad == 0, f"{bad} bad rows on {latest}"))
 
-        cur.execute("""select (select count(*) from raw.equity_daily where trade_date = %s and series = 'EQ'),
+        cur.execute("""select (select count(distinct symbol) from raw.equity_daily where trade_date = %s),
                               (select count(*) from marts.fact_stock_daily where trade_date = %s)""", (latest, latest))
         raw_n, fact_n = cur.fetchone()
         checks.append(("marts_match_raw", raw_n == fact_n, f"raw {raw_n} vs fact {fact_n} on {latest}"))

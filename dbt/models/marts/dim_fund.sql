@@ -4,6 +4,7 @@ with latest as (
     from {{ ref('stg_fund_nav') }}
 )
 select
+    -- AMFI renamed its categories in 2026 ("Debt Scheme" -> "Income/Debt Oriented Schemes"); match both
     scheme_code,
     scheme_name,
     isin_growth,
@@ -11,7 +12,7 @@ select
     regexp_replace(category, '^.*\((.*)\)$', '\1') as category,
     case
         when category ilike '%equity scheme%' then 'Equity'
-        when category ilike '%debt scheme%' then 'Debt'
+        when category ilike '%debt%' then 'Debt'
         when category ilike '%hybrid scheme%' then 'Hybrid'
         when category ilike '%solution%' then 'Solution Oriented'
         else 'Other'

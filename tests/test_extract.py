@@ -68,3 +68,26 @@ def test_demo_split_drops_raw_price(tmp_path):
         return float(row[17])
     before, after = close(previous_trading_day(ex)), close(ex)
     assert 3.5 < before / after < 7  # ~5x drop from the 10 -> 2 split
+
+
+def test_nav_history_reaches_silver_and_wins_over_a_lagging_snapshot(tmp_path):
+    import pandas as pd
+
+    from imp.transform.silver_small import build_nav
+    meta = {"fund_house": "X Mutual Fund", "scheme_type": "Open Ended Schemes", "scheme_code": 1,
+            "scheme_category": "Income/Debt Oriented Schemes - Liquid Fund", "scheme_name": "X - Direct", "isin_growth": "I"}
+    doc = {"meta": meta, "data": [{"date": "02-12-2026", "nav": "11.0"}, {"date": "01-12-2026", "nav": "10.0"},
+                                  {"date": "30-11-2026", "nav": "0.0"}]}
+    f = tmp_path / "bronze" / "mfapi_nav" / "scheme_code=1" / "history.json"
+    write_atomic(f, json.dumps(doc).encode())
+    snap = partition_dir(tmp_path / "bronze", "amfi_nav", date(2026, 12, 2)) / "NAVAll.txt"
+    write_atomic(snap, b"Open Ended Schemes(Debt Scheme - Liquid Fund)\nX Mutual Fund\n1;I;-;X - Direct;10.0;01-Dec-2026\n")
+    assert build_nav(tmp_path / "bronze", tmp_path / "silver", date(2026, 11, 1), date(2026, 12, 31))["rows"] == 2
+    df = pd.read_parquet(tmp_path / "silver" / "fund_nav" / "snapshot_date=2026-12-02")
+    assert df["nav"].tolist() == [11.0] and df["nav_date"].tolist() == [date(2026, 12, 2)]
+
+
+def test_renamed_symbol_is_followed(monkeypatch):
+    from imp.config import settings
+    monkeypatch.setenv("SYMBOLS", "ZOMATO,TCS")
+    assert settings().symbols == ["ETERNAL", "TCS"]

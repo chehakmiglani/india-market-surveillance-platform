@@ -1,0 +1,175 @@
+table fact_stock_daily
+	lineageTag: 08001d3c-581f-5786-9fd4-da06575c41e2
+
+	column date_key
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: 04e69f47-cd28-5358-aa9a-d93ba2694dc0
+		summarizeBy: none
+		sourceColumn: date_key
+
+	column trade_date
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		lineageTag: 57c008d5-5218-5a72-baef-13a961db0383
+		summarizeBy: none
+		sourceColumn: trade_date
+
+	column symbol
+		dataType: string
+		lineageTag: dfd0539b-fcd0-5453-8b32-91e31dc64652
+		summarizeBy: none
+		sourceColumn: symbol
+
+	column stock_sk
+		dataType: string
+		isHidden
+		lineageTag: 69f1fd86-b862-5b8e-9a65-c6cbb4e4b5ad
+		summarizeBy: none
+		sourceColumn: stock_sk
+
+	column open
+		dataType: double
+		formatString: #,##0.00
+		lineageTag: 821d14ba-d641-5d01-a41f-cb2477d4c429
+		summarizeBy: none
+		sourceColumn: open
+
+	column high
+		dataType: double
+		formatString: #,##0.00
+		lineageTag: 266e78e8-93f6-5401-a907-aad5478739be
+		summarizeBy: none
+		sourceColumn: high
+
+	column low
+		dataType: double
+		formatString: #,##0.00
+		lineageTag: 01c9d8a1-456b-53be-9d34-326e59775b61
+		summarizeBy: none
+		sourceColumn: low
+
+	column close
+		dataType: double
+		formatString: #,##0.00
+		lineageTag: ed638bf7-6da9-57cc-b196-dafec0a5a499
+		summarizeBy: none
+		sourceColumn: close
+
+	column prev_close
+		dataType: double
+		formatString: #,##0.00
+		lineageTag: 2abf4aca-7a5e-5bb9-badc-46b0f2fa8ebc
+		summarizeBy: none
+		sourceColumn: prev_close
+
+	column volume
+		dataType: int64
+		formatString: #,##0
+		lineageTag: cdbd77a0-dee4-5bce-b7a2-7ab97e300628
+		summarizeBy: none
+		sourceColumn: volume
+
+	column turnover
+		dataType: double
+		formatString: \₹#,##0
+		lineageTag: 6011869c-b5e1-502d-92b6-8dcf90b1be58
+		summarizeBy: none
+		sourceColumn: turnover
+
+	column trades
+		dataType: int64
+		formatString: #,##0
+		lineageTag: 776c1f8f-3369-5601-8cca-2f47d2d59e0d
+		summarizeBy: none
+		sourceColumn: trades
+
+	column deliv_qty
+		dataType: int64
+		formatString: #,##0
+		lineageTag: fe53b507-d43b-5a41-be55-7777cae91036
+		summarizeBy: none
+		sourceColumn: deliv_qty
+
+	column deliv_per
+		dataType: double
+		formatString: #,##0.00
+		lineageTag: 187e388d-a857-5014-aa8b-717b57059514
+		summarizeBy: none
+		sourceColumn: deliv_per
+
+	column cum_factor
+		dataType: double
+		formatString: #,##0.00
+		isHidden
+		lineageTag: cfddc163-de92-5251-86c5-806014aea941
+		summarizeBy: none
+		sourceColumn: cum_factor
+
+	column adj_open
+		dataType: double
+		formatString: #,##0.00
+		lineageTag: 8a55b35b-6702-5f8d-8adf-d54c720acdef
+		summarizeBy: none
+		sourceColumn: adj_open
+
+	column adj_high
+		dataType: double
+		formatString: #,##0.00
+		lineageTag: 5801cae7-2d12-59c8-b046-01f38cfb0dfe
+		summarizeBy: none
+		sourceColumn: adj_high
+
+	column adj_low
+		dataType: double
+		formatString: #,##0.00
+		lineageTag: eb2944c0-0892-54cf-a810-257e89591970
+		summarizeBy: none
+		sourceColumn: adj_low
+
+	column adj_close
+		dataType: double
+		formatString: #,##0.00
+		lineageTag: c8f353a4-a6fc-59cb-899c-5f095fe99aa6
+		summarizeBy: none
+		sourceColumn: adj_close
+
+	column adj_volume
+		dataType: double
+		formatString: #,##0
+		lineageTag: ae831cca-db19-585d-8f5a-266b2f79d139
+		summarizeBy: none
+		sourceColumn: adj_volume
+
+	column raw_return
+		dataType: double
+		formatString: 0.00%
+		lineageTag: d5c660f7-623d-50e2-9e9d-733807ee29fa
+		summarizeBy: none
+		sourceColumn: raw_return
+
+	column adj_return
+		dataType: double
+		formatString: 0.00%
+		lineageTag: 93ece650-7361-54e7-a49a-490489ed6d8f
+		summarizeBy: none
+		sourceColumn: adj_return
+
+	column direction
+		dataType: int64
+		formatString: 0
+		lineageTag: 6732bd85-1d38-5e3a-9864-ae73470fc587
+		summarizeBy: none
+		sourceColumn: direction
+
+	partition fact_stock_daily = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost:5432", "market"),
+				    Data = Source{[Schema="marts", Item="fact_stock_daily"]}[Data],
+				    Selected = Table.SelectColumns(Data, {"date_key", "trade_date", "symbol", "stock_sk", "open", "high", "low", "close", "prev_close", "volume", "turnover", "trades", "deliv_qty", "deliv_per", "cum_factor", "adj_open", "adj_high", "adj_low", "adj_close", "adj_volume", "raw_return", "adj_return", "direction"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"date_key", Int64.Type}, {"trade_date", type date}, {"symbol", type text}, {"stock_sk", type text}, {"open", type number}, {"high", type number}, {"low", type number}, {"close", type number}, {"prev_close", type number}, {"volume", Int64.Type}, {"turnover", type number}, {"trades", Int64.Type}, {"deliv_qty", Int64.Type}, {"deliv_per", type number}, {"cum_factor", type number}, {"adj_open", type number}, {"adj_high", type number}, {"adj_low", type number}, {"adj_close", type number}, {"adj_volume", type number}, {"raw_return", type number}, {"adj_return", type number}, {"direction", Int64.Type}})
+				in
+				    Typed

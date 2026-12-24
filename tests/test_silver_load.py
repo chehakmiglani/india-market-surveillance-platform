@@ -89,3 +89,15 @@ def test_engine_choice(monkeypatch):
     from imp.cli import silver_engine
     monkeypatch.setenv("SILVER_ENGINE", "pandas")
     assert silver_engine() == "pandas"
+
+
+def test_dash_in_delivery_file_becomes_null(spark, tmp_path):
+    """NSE writes "-" for securities without delivery data."""
+    from imp.transform.silver_equity import read_delivery
+    p = tmp_path / "nse_delivery" / "trade_date=2026-12-23"
+    p.mkdir(parents=True)
+    (p / "delivery.csv").write_text("SYMBOL, SERIES, DATE1, DELIV_QTY, DELIV_PER\n"
+                                    "GOLDBOND, GB, 23-Dec-2026, -, -\nZOMATO, EQ, 23-Dec-2026, 100, 55.5\n")
+    rows = {r["symbol"]: (r["deliv_qty"], r["deliv_per"])
+            for r in read_delivery(spark, tmp_path, date(2026, 12, 23), date(2026, 12, 23)).collect()}
+    assert rows == {"GOLDBOND": (None, None), "ETERNAL": (100, 55.5)}
