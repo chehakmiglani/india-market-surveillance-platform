@@ -1,0 +1,13 @@
+table Owners
+	lineageTag: 4f554aa6-f7f2-5d38-865b-0e382249f8ca
+
+	column owner
+		dataType: string
+		lineageTag: 3bb16834-9951-5a8e-bca5-1fe57da33276
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [owner]
+
+	partition Owners = calculated
+		mode: import
+		source = SELECTCOLUMNS ( DISTINCT ( UNION ( VALUES ( fact_portfolio_txn[owner] ), VALUES ( mart_portfolio_holdings[owner] ) ) ), "owner", [owner] )

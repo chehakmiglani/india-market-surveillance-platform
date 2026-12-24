@@ -1,0 +1,4 @@
+role 'Sample only'
+	modelPermission: read
+
+	tablePermission Owners = Owners[owner] = "sample"

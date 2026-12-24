@@ -1,0 +1,94 @@
+table mart_portfolio_holdings
+	lineageTag: bbee2869-22c8-581b-ae99-c18062c11fc2
+
+	column owner
+		dataType: string
+		lineageTag: 19898a78-c4d6-56d7-96da-b89bbaa9f611
+		summarizeBy: none
+		sourceColumn: owner
+
+	column instrument
+		dataType: string
+		lineageTag: c1abe252-a2b1-528d-87e0-011ad214c25b
+		summarizeBy: none
+		sourceColumn: instrument
+
+	column asset_type
+		dataType: string
+		lineageTag: 5d33877c-16e1-527f-a96f-8135ba9fce3c
+		summarizeBy: none
+		sourceColumn: asset_type
+
+	column quantity
+		dataType: double
+		formatString: #,##0.00
+		lineageTag: 8eafe0e5-37ff-58d1-b286-70b9e2af2261
+		summarizeBy: none
+		sourceColumn: quantity
+
+	column avg_cost
+		dataType: double
+		formatString: #,##0.00
+		lineageTag: 1eca3a3f-2904-5042-b36f-7baafdd03a59
+		summarizeBy: none
+		sourceColumn: avg_cost
+
+	column last_price
+		dataType: double
+		formatString: #,##0.00
+		lineageTag: a9040db5-50f0-5c27-bead-e2b4eeb42b1f
+		summarizeBy: none
+		sourceColumn: last_price
+
+	column price_date
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		lineageTag: f3804fee-9e70-5b3e-b8a8-6e2b66b1c2f7
+		summarizeBy: none
+		sourceColumn: price_date
+
+	column invested
+		dataType: double
+		formatString: \₹#,##0
+		lineageTag: dc2467e6-9c59-5154-b939-0fa0d2062158
+		summarizeBy: none
+		sourceColumn: invested
+
+	column market_value
+		dataType: double
+		formatString: \₹#,##0
+		lineageTag: b63b8196-71e2-5e65-922e-c4fc587a5f6e
+		summarizeBy: none
+		sourceColumn: market_value
+
+	column unrealised_pnl
+		dataType: double
+		formatString: \₹#,##0
+		lineageTag: 04cde0fc-356d-56db-8f03-5630850384df
+		summarizeBy: none
+		sourceColumn: unrealised_pnl
+
+	column unrealised_pnl_pct
+		dataType: double
+		formatString: 0.00%
+		lineageTag: 05960954-c352-528e-9bb8-05752dad2cb2
+		summarizeBy: none
+		sourceColumn: unrealised_pnl_pct
+
+	column weight
+		dataType: double
+		formatString: 0.00%
+		lineageTag: 751423e4-936c-5b4a-95fc-e2b79787eaf5
+		summarizeBy: none
+		sourceColumn: weight
+
+	partition mart_portfolio_holdings = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost:5432", "market"),
+				    Data = Source{[Schema="marts", Item="mart_portfolio_holdings"]}[Data],
+				    Selected = Table.SelectColumns(Data, {"owner", "instrument", "asset_type", "quantity", "avg_cost", "last_price", "price_date", "invested", "market_value", "unrealised_pnl", "unrealised_pnl_pct", "weight"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"owner", type text}, {"instrument", type text}, {"asset_type", type text}, {"quantity", type number}, {"avg_cost", type number}, {"last_price", type number}, {"price_date", type date}, {"invested", type number}, {"market_value", type number}, {"unrealised_pnl", type number}, {"unrealised_pnl_pct", type number}, {"weight", type number}})
+				in
+				    Typed

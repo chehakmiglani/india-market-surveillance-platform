@@ -1,0 +1,178 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.1.0/schema.json",
+  "name": "d617cf4e70e35da8b5c3",
+  "position": {
+    "x": 20,
+    "y": 425,
+    "z": 6000,
+    "width": 1240,
+    "height": 275,
+    "tabOrder": 6000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "drillFilterOtherVisuals": true,
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "dim_fund"
+                    }
+                  },
+                  "Property": "scheme_name"
+                }
+              },
+              "queryRef": "dim_fund.scheme_name",
+              "nativeQueryRef": "Fund",
+              "displayName": "Fund",
+              "active": true
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "mart_fund_performance"
+                    }
+                  },
+                  "Property": "return_1m"
+                }
+              },
+              "queryRef": "mart_fund_performance.return_1m",
+              "nativeQueryRef": "1M",
+              "displayName": "1M",
+              "active": true
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "mart_fund_performance"
+                    }
+                  },
+                  "Property": "return_3m"
+                }
+              },
+              "queryRef": "mart_fund_performance.return_3m",
+              "nativeQueryRef": "3M",
+              "displayName": "3M",
+              "active": true
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "mart_fund_performance"
+                    }
+                  },
+                  "Property": "return_6m"
+                }
+              },
+              "queryRef": "mart_fund_performance.return_6m",
+              "nativeQueryRef": "6M",
+              "displayName": "6M",
+              "active": true
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "mart_fund_performance"
+                    }
+                  },
+                  "Property": "return_1y"
+                }
+              },
+              "queryRef": "mart_fund_performance.return_1y",
+              "nativeQueryRef": "1Y",
+              "displayName": "1Y",
+              "active": true
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "mart_fund_performance"
+                    }
+                  },
+                  "Property": "sharpe_1y"
+                }
+              },
+              "queryRef": "mart_fund_performance.sharpe_1y",
+              "nativeQueryRef": "Sharpe 1Y",
+              "displayName": "Sharpe 1Y",
+              "active": true
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "mart_fund_performance"
+                    }
+                  },
+                  "Property": "max_drawdown"
+                }
+              },
+              "queryRef": "mart_fund_performance.max_drawdown",
+              "nativeQueryRef": "Max drawdown",
+              "displayName": "Max drawdown",
+              "active": true
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Fund performance'"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "12D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "subTitle": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

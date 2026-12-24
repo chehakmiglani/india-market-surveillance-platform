@@ -1,0 +1,78 @@
+table dim_stock
+	lineageTag: f703ccb7-5b8f-594e-98cf-1c27840b557a
+
+	column stock_sk
+		dataType: string
+		isHidden
+		lineageTag: 8d3a777b-dce1-58c6-9e3f-dd47f959fc45
+		summarizeBy: none
+		sourceColumn: stock_sk
+
+	column symbol
+		dataType: string
+		lineageTag: 74ecd82a-e85f-5235-934f-a98601826eed
+		summarizeBy: none
+		sourceColumn: symbol
+
+	column isin
+		dataType: string
+		lineageTag: 6ae9e4b7-f52a-5afb-b490-d52f83f7dca7
+		summarizeBy: none
+		sourceColumn: isin
+
+	column company_name
+		dataType: string
+		lineageTag: 1900b2bf-267b-5ae8-8295-914c78a21dbd
+		summarizeBy: none
+		sourceColumn: company_name
+
+	column sector
+		dataType: string
+		lineageTag: 67548d5f-3024-55ca-bca0-cde400f124a9
+		summarizeBy: none
+		sourceColumn: sector
+
+	column industry
+		dataType: string
+		lineageTag: 5c3204e0-6335-5aa6-92fa-dfa8330e1302
+		summarizeBy: none
+		sourceColumn: industry
+
+	column valid_from
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		lineageTag: 257f2aa4-3f15-5cd1-bfea-f75766b6f343
+		summarizeBy: none
+		sourceColumn: valid_from
+
+	column valid_to
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		lineageTag: 296fe0aa-e381-55bf-8b07-ebcb07d8a062
+		summarizeBy: none
+		sourceColumn: valid_to
+
+	column is_current
+		dataType: boolean
+		lineageTag: 39fa8d2c-232b-5be2-b522-c5c28f5b7ee4
+		summarizeBy: none
+		sourceColumn: is_current
+
+	column recorded_at
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		isHidden
+		lineageTag: c5695b3e-04a2-5c0c-a954-11819cad1443
+		summarizeBy: none
+		sourceColumn: recorded_at
+
+	partition dim_stock = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost:5432", "market"),
+				    Data = Source{[Schema="marts", Item="dim_stock"]}[Data],
+				    Selected = Table.SelectColumns(Data, {"stock_sk", "symbol", "isin", "company_name", "sector", "industry", "valid_from", "valid_to", "is_current", "recorded_at"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"stock_sk", type text}, {"symbol", type text}, {"isin", type text}, {"company_name", type text}, {"sector", type text}, {"industry", type text}, {"valid_from", type date}, {"valid_to", type date}, {"is_current", type logical}, {"recorded_at", type datetime}})
+				in
+				    Typed

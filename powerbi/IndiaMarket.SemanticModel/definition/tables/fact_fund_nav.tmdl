@@ -1,0 +1,49 @@
+table fact_fund_nav
+	lineageTag: 0f8d07df-e3ca-5483-a398-d626dc6db5d4
+
+	column date_key
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: 498e8709-84cd-5617-9946-6b5205d8c35a
+		summarizeBy: none
+		sourceColumn: date_key
+
+	column nav_date
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		lineageTag: d79b1663-3b14-57e5-a588-5f0b29841a2b
+		summarizeBy: none
+		sourceColumn: nav_date
+
+	column scheme_code
+		dataType: int64
+		formatString: 0
+		lineageTag: a9f7c38f-cd41-5ba2-a693-d76b33b90512
+		summarizeBy: none
+		sourceColumn: scheme_code
+
+	column nav
+		dataType: double
+		formatString: #,##0.00
+		lineageTag: 1c5a33fc-00e5-54c6-818a-16dafdf7a95c
+		summarizeBy: none
+		sourceColumn: nav
+
+	column daily_return
+		dataType: double
+		formatString: 0.00%
+		lineageTag: dbaf6294-eb20-5ea5-a3b7-6104d69e3327
+		summarizeBy: none
+		sourceColumn: daily_return
+
+	partition fact_fund_nav = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost:5432", "market"),
+				    Data = Source{[Schema="marts", Item="fact_fund_nav"]}[Data],
+				    Selected = Table.SelectColumns(Data, {"date_key", "nav_date", "scheme_code", "nav", "daily_return"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"date_key", Int64.Type}, {"nav_date", type date}, {"scheme_code", Int64.Type}, {"nav", type number}, {"daily_return", type number}})
+				in
+				    Typed

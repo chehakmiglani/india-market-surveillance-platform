@@ -1,0 +1,130 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.1.0/schema.json",
+  "name": "b074d611a30b50058cd1",
+  "position": {
+    "x": 810,
+    "y": 210,
+    "z": 8000,
+    "width": 450,
+    "height": 240,
+    "tabOrder": 8000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "drillFilterOtherVisuals": true,
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_corporate_action"
+                    }
+                  },
+                  "Property": "ex_date"
+                }
+              },
+              "queryRef": "fact_corporate_action.ex_date",
+              "nativeQueryRef": "Ex-date",
+              "displayName": "Ex-date",
+              "active": true
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_corporate_action"
+                    }
+                  },
+                  "Property": "action_type"
+                }
+              },
+              "queryRef": "fact_corporate_action.action_type",
+              "nativeQueryRef": "Action",
+              "displayName": "Action",
+              "active": true
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_corporate_action"
+                    }
+                  },
+                  "Property": "adj_factor"
+                }
+              },
+              "queryRef": "fact_corporate_action.adj_factor",
+              "nativeQueryRef": "Factor",
+              "displayName": "Factor",
+              "active": true
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_corporate_action"
+                    }
+                  },
+                  "Property": "subject"
+                }
+              },
+              "queryRef": "fact_corporate_action.subject",
+              "nativeQueryRef": "Details",
+              "displayName": "Details",
+              "active": true
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Corporate actions'"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "12D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "subTitle": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

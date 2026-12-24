@@ -1,0 +1,53 @@
+table mart_pipeline_health
+	lineageTag: b3b72d27-1f4d-5c4b-8346-3245a620156e
+
+	column step
+		dataType: string
+		lineageTag: 2f5b476f-3dc9-5c07-b2ad-67228c92ca04
+		summarizeBy: none
+		sourceColumn: step
+
+	column business_date
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		lineageTag: 57916cda-a154-512f-9144-574e673fe4b8
+		summarizeBy: none
+		sourceColumn: business_date
+
+	column status
+		dataType: string
+		lineageTag: dbcbd742-d5e0-5ca0-a209-881dd0f63709
+		summarizeBy: none
+		sourceColumn: status
+
+	column rows
+		dataType: int64
+		formatString: #,##0
+		lineageTag: 6ee2f81b-253f-5530-90df-1d716be246ad
+		summarizeBy: none
+		sourceColumn: rows
+
+	column started_at
+		dataType: dateTime
+		formatString: dd mmm yyyy hh:nn
+		lineageTag: 7c27dbdf-bcf4-5591-839a-0faa01f773fa
+		summarizeBy: none
+		sourceColumn: started_at
+
+	column latest_trade_date
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		lineageTag: 882ffa89-b746-5bda-93c1-215c237e77db
+		summarizeBy: none
+		sourceColumn: latest_trade_date
+
+	partition mart_pipeline_health = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost:5432", "market"),
+				    Data = Source{[Schema="marts", Item="mart_pipeline_health"]}[Data],
+				    Selected = Table.SelectColumns(Data, {"step", "business_date", "status", "rows", "started_at", "latest_trade_date"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"step", type text}, {"business_date", type date}, {"status", type text}, {"rows", Int64.Type}, {"started_at", type datetime}, {"latest_trade_date", type date}})
+				in
+				    Typed

@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "IndiaMarket"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "366d2517-2c4a-5736-be09-1785733b4b62"
+  }
+}

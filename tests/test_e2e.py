@@ -32,6 +32,10 @@ def test_full_pipeline(engine, pg_dsn, tmp_path, monkeypatch, capsys):
     sbin = query_df(pg_dsn, "select quantity from marts.mart_portfolio_holdings where owner='sample' and instrument='SBIN'")
     assert float(sbin["quantity"].iloc[0]) == pytest.approx(150)              # 30 shares x 5 after the split
 
+    # the quality step runs last; the health mart must already show it
+    steps = query_df(pg_dsn, "select step from marts.mart_pipeline_health where status = 'ok'")
+    assert {"load", "surveillance", "quality"} <= set(steps["step"])
+
     # idempotent: running the same range again changes nothing
     before = query_df(pg_dsn, "select count(*) n from raw.equity_daily")["n"].iloc[0]
     assert main(["run", "--demo", "--start", "2025-01-01", "--end", "2025-07-31"]) == 0

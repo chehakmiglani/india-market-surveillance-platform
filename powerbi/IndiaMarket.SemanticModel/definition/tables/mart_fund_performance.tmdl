@@ -1,0 +1,90 @@
+table mart_fund_performance
+	lineageTag: c17bc626-fbc0-5e09-8f26-dd05b213c329
+
+	column scheme_code
+		dataType: int64
+		formatString: 0
+		lineageTag: fa99a9c1-cb87-57aa-8bdf-b844e3181cf3
+		summarizeBy: none
+		sourceColumn: scheme_code
+
+	column as_of
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		lineageTag: 19f492af-7db7-5e3d-88ae-fcbd8d84a1a3
+		summarizeBy: none
+		sourceColumn: as_of
+
+	column nav_now
+		dataType: double
+		formatString: #,##0.00
+		lineageTag: b071aff0-55a2-5065-8a80-4ea408c04280
+		summarizeBy: none
+		sourceColumn: nav_now
+
+	column return_1m
+		dataType: double
+		formatString: 0.00%
+		lineageTag: 0397f7ba-8390-556b-ba3a-abbe9d4dfe51
+		summarizeBy: none
+		sourceColumn: return_1m
+
+	column return_3m
+		dataType: double
+		formatString: 0.00%
+		lineageTag: da64887b-c9f5-5e9d-93a8-88d44ecd7612
+		summarizeBy: none
+		sourceColumn: return_3m
+
+	column return_6m
+		dataType: double
+		formatString: 0.00%
+		lineageTag: 450b3ae5-a0df-503c-b187-616a8e94de8c
+		summarizeBy: none
+		sourceColumn: return_6m
+
+	column return_1y
+		dataType: double
+		formatString: 0.00%
+		lineageTag: eb2785f8-6a78-5a85-8281-d09ef72d984f
+		summarizeBy: none
+		sourceColumn: return_1y
+
+	column ann_volatility
+		dataType: double
+		formatString: 0.00%
+		lineageTag: ee212fa3-e9c4-5bdf-9b34-f8483edf5d50
+		summarizeBy: none
+		sourceColumn: ann_volatility
+
+	column max_drawdown
+		dataType: double
+		formatString: 0.00%
+		lineageTag: 328d60fd-7808-5b2d-b9dc-ba797def369f
+		summarizeBy: none
+		sourceColumn: max_drawdown
+
+	column sharpe_1y
+		dataType: double
+		formatString: #,##0.00
+		lineageTag: c996ceb1-3fec-58ad-8e28-7930e5bab7e8
+		summarizeBy: none
+		sourceColumn: sharpe_1y
+
+	column observations_1y
+		dataType: int64
+		formatString: 0
+		lineageTag: 9c7c36a9-3034-58ad-a9cc-317b927b917c
+		summarizeBy: none
+		sourceColumn: observations_1y
+
+	partition mart_fund_performance = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost:5432", "market"),
+				    Data = Source{[Schema="marts", Item="mart_fund_performance"]}[Data],
+				    Selected = Table.SelectColumns(Data, {"scheme_code", "as_of", "nav_now", "return_1m", "return_3m", "return_6m", "return_1y", "ann_volatility", "max_drawdown", "sharpe_1y", "observations_1y"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"scheme_code", Int64.Type}, {"as_of", type date}, {"nav_now", type number}, {"return_1m", type number}, {"return_3m", type number}, {"return_6m", type number}, {"return_1y", type number}, {"ann_volatility", type number}, {"max_drawdown", type number}, {"sharpe_1y", type number}, {"observations_1y", Int64.Type}})
+				in
+				    Typed

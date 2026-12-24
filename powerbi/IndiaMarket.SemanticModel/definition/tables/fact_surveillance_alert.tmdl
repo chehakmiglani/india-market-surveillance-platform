@@ -1,0 +1,67 @@
+table fact_surveillance_alert
+	lineageTag: d411a97c-1cd8-592e-9687-8868e0c3ca26
+
+	column date_key
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: 769f3531-2514-5855-881b-96fe179c00e5
+		summarizeBy: none
+		sourceColumn: date_key
+
+	column trade_date
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		lineageTag: d47c7dfa-fa69-54a5-b6c3-34ad3e423ea0
+		summarizeBy: none
+		sourceColumn: trade_date
+
+	column symbol
+		dataType: string
+		lineageTag: 1de02173-d231-56fb-a19a-4649d6a40a3c
+		summarizeBy: none
+		sourceColumn: symbol
+
+	column stock_sk
+		dataType: string
+		isHidden
+		lineageTag: 2b76ecdb-55a0-5126-ad8c-322043fa05a4
+		summarizeBy: none
+		sourceColumn: stock_sk
+
+	column rule
+		dataType: string
+		lineageTag: 11963751-e1a5-5cba-917d-14be633c7fed
+		summarizeBy: none
+		sourceColumn: rule
+
+	column score
+		dataType: int64
+		formatString: 0
+		lineageTag: a85d98ee-1cc5-56af-9c5d-c4bf045bf30e
+		summarizeBy: none
+		sourceColumn: score
+
+	column reason
+		dataType: string
+		lineageTag: 076a2d1d-da45-5b8b-bf2b-78a5cb71eb69
+		summarizeBy: none
+		sourceColumn: reason
+
+	column symbol_day_max_score
+		dataType: int64
+		formatString: 0
+		lineageTag: 07588237-64fd-5914-aeb1-800f8a75dd02
+		summarizeBy: none
+		sourceColumn: symbol_day_max_score
+
+	partition fact_surveillance_alert = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost:5432", "market"),
+				    Data = Source{[Schema="marts", Item="fact_surveillance_alert"]}[Data],
+				    Selected = Table.SelectColumns(Data, {"date_key", "trade_date", "symbol", "stock_sk", "rule", "score", "reason", "symbol_day_max_score"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"date_key", Int64.Type}, {"trade_date", type date}, {"symbol", type text}, {"stock_sk", type text}, {"rule", type text}, {"score", Int64.Type}, {"reason", type text}, {"symbol_day_max_score", Int64.Type}})
+				in
+				    Typed

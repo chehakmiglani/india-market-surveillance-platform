@@ -12,3 +12,6 @@ logs/
 # private portfolio exports
 private/
 *.pbix.bak
+
+# Power BI local cache and per-user settings
+**/.pbi/
