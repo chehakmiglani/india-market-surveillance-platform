@@ -12,7 +12,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from .silver_schema import COLUMNS, LEGACY, UDIFF
+from .silver_schema import COLUMNS, LEGACY, SYMBOL_RENAMES, UDIFF
 
 NUMERIC = ["open", "high", "low", "close", "prev_close", "turnover"]
 INTEGER = ["volume", "trades", "deliv_qty"]
@@ -43,6 +43,7 @@ def _read_bhavcopy(path: Path) -> pd.DataFrame:
         df["trade_date"] = _mmm(df["trade_date"])
     for c in ("symbol", "series"):
         df[c] = df[c].str.strip().str.upper()
+    df["symbol"] = df["symbol"].replace(SYMBOL_RENAMES)
     for c in ("isin", "company_name"):
         df[c] = df[c].where(df[c].isna(), df[c].astype(str).str.strip())
     for c in NUMERIC:
@@ -57,7 +58,7 @@ def _read_delivery(path: Path) -> pd.DataFrame:
     raw.columns = [c.strip() for c in raw.columns]
     return pd.DataFrame({
         "trade_date": _mmm(raw["DATE1"]),
-        "symbol": raw["SYMBOL"].str.strip().str.upper(),
+        "symbol": raw["SYMBOL"].str.strip().str.upper().replace(SYMBOL_RENAMES),
         "series": raw["SERIES"].str.strip().str.upper(),
         "deliv_qty": pd.to_numeric(raw["DELIV_QTY"].str.strip(), errors="coerce").round().astype("Int64"),
         "deliv_per": pd.to_numeric(raw["DELIV_PER"].str.strip(), errors="coerce"),
