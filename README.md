@@ -107,8 +107,10 @@ data that contains planted events. The tests check that:
 - The **pipeline code** targets the real NSE and AMFI file formats.
 - The `demo` data is **synthetic**. It copies those formats so the project runs anywhere.
   Don't present demo numbers as market data.
-- Holiday dates for 2026 come from published lists. The 2023–2025 entries in
-  `dbt/seeds/nse_holidays.csv` are marked `memory-verify`; check them against NSE circulars.
+- Holiday dates in `dbt/seeds/nse_holidays.csv` were checked against published broker and tax-site
+  calendars (ClearTax, Motilal Oswal, Bajaj Finserv) in December 2026, not against NSE circulars
+  directly. The `source` column records this. For production use, confirm against the NSE circular
+  for each year.
 - NSE URLs change occasionally. `imp/extract/nse.py` keeps them in one place.
 
 ## Repository
