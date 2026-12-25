@@ -12,7 +12,8 @@ This is an end-to-end data engineering project on **real Indian market data**. E
 
 Everything runs free on a laptop with Docker.
 
-See [architecture](docs/architecture.md) and the [data dictionary](docs/data_dictionary.md).
+**Start with the [project guide](docs/PROJECT_GUIDE.md)**: steps, commands, results and known limits in one
+place. See also the [architecture](docs/architecture.md) and the [data dictionary](docs/data_dictionary.md).
 
 ## Stack
 
