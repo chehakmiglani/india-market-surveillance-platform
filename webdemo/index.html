@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>India Market Surveillance: live demo</title>
+<meta name="description" content="Interactive demo of a market-surveillance pipeline: real detection rules running on made-up data.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23111a2e'/%3E%3Cpath d='M6 22l7-8 5 4 8-11' fill='none' stroke='%23199e70' stroke-width='3'/%3E%3C/svg%3E">
+<style>
+:root { color-scheme:dark; --bg:#0b1120; --card:#111a2e; --line:#24314e; --ink:#e6ebf5; --muted:#9aa7bf; --price:#199e70; --alert:#c98500; }
+* { box-sizing:border-box; margin:0 }
+body { background:var(--bg); color:var(--ink); font:16px/1.5 Inter,"Segoe UI",system-ui,sans-serif; }
+.wrap { max-width:1180px; margin:0 auto; padding:24px 20px 56px }
+a { color:#6fd3ae }
+header { display:flex; flex-wrap:wrap; gap:8px 24px; justify-content:space-between; align-items:baseline }
+h1 { font-size:26px; line-height:1.2 } h2 { font-size:18px }
+.muted { color:var(--muted); font-size:14px }
+.note { margin:16px 0; padding:12px 16px; border:1px solid var(--alert); border-radius:10px; font-size:15px }
+.card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:18px; margin-top:16px }
+.controls { display:flex; flex-wrap:wrap; gap:14px 20px; align-items:end }
+label { display:grid; gap:4px; font-size:13px; color:var(--muted) }
+select, button { font:inherit; font-size:15px; color:var(--ink); background:#18233c; border:1px solid var(--line); border-radius:8px; padding:8px 12px; min-height:42px }
+button { cursor:pointer } button:hover, select:hover { border-color:#5d7099 }
+button[aria-pressed=true] { background:#24406b; border-color:#5d7fb5 }
+:focus-visible { outline:2px solid #8fb7ff; outline-offset:2px }
+input[type=range] { width:170px; min-height:42px; accent-color:var(--price) }
+.group { display:flex; gap:6px }
+.head { display:flex; flex-wrap:wrap; justify-content:space-between; gap:6px 20px; margin-bottom:8px }
+.legend { display:flex; flex-wrap:wrap; gap:4px 18px; font-size:13px; color:var(--muted) }
+.legend svg { vertical-align:-1px; margin-right:6px }
+#chart { position:relative; touch-action:pan-y } #chart svg { display:block; width:100% }
+#tip { position:absolute; pointer-events:none; background:#0b1120; border:1px solid #42537a; border-radius:8px; padding:8px 10px; font-size:13px; max-width:270px; display:none; z-index:2 }
+.tscroll { max-height:420px; overflow:auto; margin-top:10px }
+table { width:100%; border-collapse:collapse; font-size:14.5px }
+th { position:sticky; top:0; background:var(--card); text-align:left; font-weight:600; color:var(--muted); font-size:13px }
+th, td { padding:9px 10px 9px 0; border-bottom:1px solid var(--line); vertical-align:top }
+td:nth-child(1), td:nth-child(4) { white-space:nowrap; font-variant-numeric:tabular-nums }
+td button { min-height:0; padding:4px 10px; font-size:13.5px }
+.real { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-top:12px }
+.real strong { display:block; font-size:26px }
+.steps { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; padding:0; list-style:none }
+.steps li { border:1px solid var(--line); border-radius:8px; padding:7px 12px; font-size:14px }
+@media (max-width:640px) {
+  .controls { gap:10px } .controls label { flex:1 1 42% } select, input[type=range] { width:100% } .tscroll { padding-right:12px }
+  .controls > .muted { flex-basis:100% } .controls button { padding:8px 10px; font-size:14px }
+  .real { grid-template-columns:1fr 1fr }
+  thead { display:none } tr { display:grid; grid-template-columns:auto 1fr auto; gap:2px 12px; padding:10px 0; border-bottom:1px solid var(--line) }
+  td { border:0; padding:0 } td:nth-child(5) { grid-column:1 / -1; grid-row:2; color:var(--muted) } td:nth-child(3) { grid-column:1 / 3; grid-row:3 } td:nth-child(4) { grid-row:1; grid-column:3 }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>India Market Surveillance</h1>
+      <p class="muted">Finds unusual trading in daily stock data and explains why each day was flagged</p>
+    </div>
+    <p class="muted"><a href="https://github.com/chehakmiglani/india-market-surveillance-platform">Source code</a> · <a href="/work/india-market">Case study</a></p>
+  </header>
+
+  <p class="note"><strong>Demo data.</strong> The companies and prices in this demo are made up. The cleaning code and detection rules are the project’s own.</p>
+
+  <section class="card" aria-label="Chart">
+    <div class="controls">
+      <label>Stock <select id="stock"></select></label>
+      <label>Alert type <select id="rule"></select></label>
+      <label><span>Minimum score: <span id="scoreOut">0</span></span><input id="score" type="range" min="0" max="100" step="10" value="0"></label>
+      <div class="group" role="group" aria-label="Price type">
+        <button id="adj" aria-pressed="true">Adjusted price</button><button id="raw" aria-pressed="false">Raw price</button>
+      </div>
+      <button id="reset">Reset</button>
+    </div>
+    <div class="controls" style="margin-top:12px">
+      <span class="muted" style="align-self:center">Try:</span>
+      <button id="exPump">A pump and crash</button><button id="exSplit">A split that looks like a crash</button>
+    </div>
+    <div class="head" style="margin-top:18px"><h2 id="title"></h2>
+      <div class="legend">
+        <span><svg width="18" height="8"><path d="M0 4h18" stroke="#199e70" stroke-width="2"/></svg>Closing price</span>
+        <span><svg width="12" height="11"><path d="M6 0l6 11H0z" fill="#c98500"/></svg>Alert</span>
+        <span><svg width="10" height="10"><path d="M1 0h3v10H1zM6 4h3v6H6z" fill="#5d7099"/></svg>Volume</span>
+      </div>
+    </div>
+    <div id="chart"><div id="tip"></div></div>
+    <p id="hint" class="muted" role="status" style="margin-top:8px"></p>
+  </section>
+
+  <section class="card" aria-label="Alerts">
+    <h2 id="count"></h2>
+    <div class="tscroll" tabindex="0"><table>
+      <thead><tr><th>Date</th><th>Stock</th><th>Alert</th><th>Score</th><th>Why it was flagged</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table></div>
+    <p class="muted" style="margin-top:10px">Alerts are statistical signals, not evidence of wrongdoing.</p>
+  </section>
+
+  <section class="card">
+    <h2>Results on real NSE data</h2>
+    <p class="muted">18 stocks, 3 October 2023 to 23 December 2026. Totals only; the exchange’s prices are not republished here.</p>
+    <div class="real">
+      <div><strong>14,256</strong><span class="muted">stock-days loaded</span></div>
+      <div><strong>792</strong><span class="muted">trading days</span></div>
+      <div><strong>754</strong><span class="muted">alerts from 7 rules</span></div>
+      <div><strong>100%</strong><span class="muted">of prices and volumes match NSE’s files</span></div>
+    </div>
+    <ul class="steps"><li>Extract with Python</li><li>Clean with PySpark or pandas</li><li>Store in Postgres</li><li>Model with dbt</li><li>Schedule with Airflow</li><li>Report in Power BI</li></ul>
+  </section>
+</div>
+<script>
+const $ = id => document.getElementById(id)
+const RULES = { volume_spike: 'Volume spike', price_shock: 'Price shock', delivery_anomaly: 'Low delivery', gap: 'Price gap', circuit_streak: 'Circuit streak', pump: 'Pump pattern', dump_after_pump: 'Crash after pump' }
+const fmtDate = s => new Date(s + 'T00:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
+const num = n => n.toLocaleString('en-IN', { maximumFractionDigits: 2 })
+const compact = n => n >= 1e7 ? (n / 1e7).toFixed(1) + ' crore' : n >= 1e5 ? (n / 1e5).toFixed(1) + ' lakh' : num(Math.round(n))
+const cssText = s => { const e = document.createElement('span'); e.textContent = s; return e.innerHTML }
+let D, S
+
+const initial = () => ({ stock: '', shown: 'Sample Wind Power', rule: '', score: 0, raw: false, from: 0, to: D.dates.length - 1 })
+const hits = () => D.alerts.filter(a => (!S.stock || a.stock === S.stock) && (!S.rule || a.rule === S.rule) && a.score >= S.score)
+
+function show(patch) { S = { ...S, ...patch }; draw() }
+
+function draw() {
+  $('stock').value = S.stock; $('rule').value = S.rule; $('score').value = S.score; $('scoreOut').textContent = S.score
+  $('adj').setAttribute('aria-pressed', !S.raw); $('raw').setAttribute('aria-pressed', S.raw)
+  const name = S.stock || S.shown, st = D.stocks.find(s => s.name === name)
+  $('title').textContent = `${name}: ${S.raw ? 'raw' : 'adjusted'} price`
+  chart(st)
+  const ev = st.actions.find(a => a.i > S.from && a.i <= S.to)
+  const kind = ev && `${ev.factor}-for-1 ${ev.type === 'bonus' ? 'share increase from a bonus issue' : 'split'} on ${fmtDate(D.dates[ev.i])}`
+  $('hint').textContent = ev ? (S.raw
+    ? `The sudden drop is a ${kind}, not a loss. Choose Adjusted price to correct it.`
+    : `Prices before the ${kind} are adjusted, so it doesn’t look like a crash.`) : 'Move over the chart for daily figures. Choose an alert’s stock below to jump to that day.'
+  const list = hits().slice().sort((a, b) => b.i - a.i)
+  $('count').textContent = `${list.length} ${list.length === 1 ? 'alert' : 'alerts'}${S.stock ? ' for ' + S.stock : ' across all stocks'}`
+  $('rows').innerHTML = list.map(a => `<tr><td>${fmtDate(D.dates[a.i])}</td><td><button data-i="${a.i}" data-s="${cssText(a.stock)}">${cssText(a.stock)}</button></td><td>${RULES[a.rule]}</td><td>${a.score}</td><td>${cssText(a.reason)}</td></tr>`).join('') || '<tr><td colspan="5">No alerts match. Lower the minimum score or choose another alert type.</td></tr>'
+}
+
+function chart(st) {
+  const box = $('chart'), W = Math.max(300, box.clientWidth), H = W < 560 ? 330 : 400, L = 62, R = 12, T = 16, PB = H - 118, VB = H - 30, VT = VB - 62
+  const { from, to } = S, n = to - from, vals = (S.raw ? st.raw : st.adj).slice(from, to + 1), vol = st.vol.slice(from, to + 1)
+  let lo = Math.min(...vals), hi = Math.max(...vals); const pad = (hi - lo) * .12 || 1; lo -= pad; hi += pad
+  const x = i => L + (i / n) * (W - L - R), y = v => PB - (v - lo) / (hi - lo) * (PB - T), vm = Math.max(...vol), bw = Math.max(1, (W - L - R) / n * .6)
+  const step = 10 ** Math.floor(Math.log10((hi - lo) / 4)), k = [1, 2, 5, 10].find(m => (hi - lo) / (step * m) <= 5) * step
+  let g = ''
+  for (let v = Math.ceil(lo / k) * k; v < hi; v += k) g += `<path d="M${L} ${y(v)}H${W - R}" stroke="#24314e"/><text x="${L - 8}" y="${y(v) + 4}" text-anchor="end">${num(+v.toFixed(2))}</text>`
+  const ticks = W < 560 ? 3 : 6
+  for (let t = 0; t < ticks; t++) { const i = Math.round(n * t / (ticks - 1)); g += `<text x="${x(i)}" y="${H - 8}" text-anchor="${t ? t === ticks - 1 ? 'end' : 'middle' : 'start'}">${new Date(D.dates[from + i] + 'T00:00:00').toLocaleDateString('en-GB', n < 120 ? { day: 'numeric', month: 'short' } : { month: 'short', year: 'numeric' })}</text>` }
+  g += vol.map((v, i) => `<rect x="${x(i) - bw / 2}" y="${VB - v / vm * (VB - VT)}" width="${bw}" height="${v / vm * (VB - VT)}" fill="#5d7099"/>`).join('')
+  g += `<path d="M${vals.map((v, i) => x(i).toFixed(1) + ' ' + y(v).toFixed(1)).join('L')}" fill="none" stroke="#199e70" stroke-width="2" stroke-linejoin="round"/>`
+  const days = new Map(); hits().filter(a => a.stock === st.name && a.i >= from && a.i <= to).forEach(a => days.set(a.i, [...(days.get(a.i) || []), a]))
+  for (const i of days.keys()) { const cx = x(i - from), cy = Math.max(y(vals[i - from]) - 8, 14); g += `<path d="M${cx} ${cy - 12}l7 12h-14z" fill="#c98500" stroke="#111a2e" stroke-width="2"/>` }
+  box.querySelector('svg')?.remove()
+  box.insertAdjacentHTML('beforeend', `<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="Closing price and volume for ${st.name}, with ${days.size} days flagged. The alerts are listed in the table below." font-size="12" fill="#9aa7bf">${g}<path id="cross" stroke="#9aa7bf" stroke-dasharray="3 3"/></svg>`)
+  const svg = box.querySelector('svg'), tip = $('tip')
+  svg.onpointermove = e => {
+    const r = svg.getBoundingClientRect(), i = Math.min(n, Math.max(0, Math.round(((e.clientX - r.left) * W / r.width - L) / (W - L - R) * n))), d = from + i
+    $('cross').setAttribute('d', `M${x(i)} ${T}V${VB}`)
+    tip.innerHTML = `<strong>${fmtDate(D.dates[d])}</strong><br>Price ₹${num(vals[i])}<br>Volume ${compact(vol[i])}<br>Delivery ${st.deliv[d]}%` + (days.get(d) || []).map(a => `<br>▲ ${RULES[a.rule]} (${a.score}): ${cssText(a.reason)}`).join('')
+    tip.style.display = 'block'
+    const px = x(i) * r.width / W, w = tip.offsetWidth
+    tip.style.left = Math.max(0, px + w + 16 > r.width ? px - w - 12 : px + 12) + 'px'; tip.style.top = '12px'
+  }
+  svg.onpointerleave = () => { tip.style.display = 'none'; $('cross').removeAttribute('d') }
+}
+
+fetch('data.json').then(r => { if (!r.ok) throw Error(r.status); return r.json() }).then(d => {
+  D = d; S = initial()
+  $('stock').innerHTML = '<option value="">All stocks</option>' + d.stocks.map(s => `<option>${s.name}</option>`).join('')
+  const used = new Set(d.alerts.map(a => a.rule))
+  $('rule').innerHTML = '<option value="">All types</option>' + Object.entries(RULES).filter(([k]) => used.has(k)).map(([k, v]) => `<option value="${k}">${v}</option>`).join('')
+  const full = { from: 0, to: d.dates.length - 1 }
+  const around = i => ({ from: Math.max(0, i - 35), to: Math.min(d.dates.length - 1, i + 25) })
+  $('stock').onchange = e => show({ stock: e.target.value, shown: e.target.value || S.shown, ...full })
+  $('rule').onchange = e => show({ rule: e.target.value })
+  $('score').oninput = e => show({ score: +e.target.value })
+  $('adj').onclick = () => show({ raw: false }); $('raw').onclick = () => show({ raw: true })
+  $('reset').onclick = () => { S = initial(); draw() }
+  $('exPump').onclick = () => { const a = d.alerts.find(a => a.rule === 'pump'); show({ ...initial(), stock: a.stock, ...around(a.i) }) }
+  $('exSplit').onclick = () => { const s = d.stocks.find(s => s.actions.some(a => a.type === 'split')); show({ ...initial(), stock: s.name, raw: true }) }
+  $('rows').onclick = e => { const b = e.target.closest('button'); if (b) { show({ stock: b.dataset.s, raw: false, ...around(+b.dataset.i) }); $('title').scrollIntoView({ block: 'center' }) } }
+  let w = innerWidth; addEventListener('resize', () => { if (innerWidth !== w) { w = innerWidth; draw() } })
+  draw()
+}).catch(() => { $('hint').textContent = 'The demo data didn’t load. Refresh the page to try again.' })
+</script>
+</body>
+</html>
